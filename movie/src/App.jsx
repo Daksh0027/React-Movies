@@ -210,20 +210,22 @@ const App = () => {
     setSelectedMedia({ id: mediaId, type: mediaType });
   };
 
-  const navigateHome = async (query) => {
+  const navigateHome = async (query, scrollToTop = false) => {
     navigate('/');
     setSelectedMedia(null);
     setSelectedGenre('all');
     setPage(1);
     await fetchData(query, 1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scrollToTop) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleCloseModal = () => navigateHome(searchTerm);
 
   const handleHomeClick = () => {
     setSearchTerm('');
-    return navigateHome('');
+    return navigateHome('', true);
   };
 
   const loadGenres = async () => {
