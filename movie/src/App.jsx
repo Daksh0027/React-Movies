@@ -210,15 +210,20 @@ const App = () => {
     setSelectedMedia({ id: mediaId, type: mediaType });
   };
 
-  const handleCloseModal = async () => {
-    // Navigate back to home
+  const navigateHome = async (query) => {
     navigate('/');
     setSelectedMedia(null);
-    setSearchTerm('');
     setSelectedGenre('all');
     setPage(1);
-    await fetchData('', 1);
+    await fetchData(query, 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCloseModal = () => navigateHome(searchTerm);
+
+  const handleHomeClick = () => {
+    setSearchTerm('');
+    return navigateHome('');
   };
 
   const loadGenres = async () => {
@@ -429,7 +434,7 @@ const App = () => {
   return (
     <>
       {!selectedMedia && (
-        <Navbar onHomeClick={handleCloseModal} mediaFilter={mediaFilter} setMediaFilter={setMediaFilter} showWatchedOnly={showWatchedOnly} setShowWatchedOnly={setShowWatchedOnly} watchedCount={watchedCount} isSignedIn={isSignedIn} scrollToResults={() => {
+        <Navbar onHomeClick={handleHomeClick} mediaFilter={mediaFilter} setMediaFilter={setMediaFilter} showWatchedOnly={showWatchedOnly} setShowWatchedOnly={setShowWatchedOnly} watchedCount={watchedCount} isSignedIn={isSignedIn} scrollToResults={() => {
           setTimeout(() => {
             if (resultsRef.current) {
               const y = resultsRef.current.getBoundingClientRect().top + window.scrollY - 80;
