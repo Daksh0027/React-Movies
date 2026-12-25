@@ -5,6 +5,7 @@ import { useLibrary } from '../hooks/useLibrary';
 import useResource from '../hooks/useResource';
 import { detailsPath, image } from '../utils/tmdb';
 import Spinner from './Spinner';
+import Player from './Player';
 import TitleArtwork from './TitleArtwork';
 
 const formatCurrency = (number) => {
@@ -25,70 +26,10 @@ const formatRuntime = (minutes) => {
   return `${hours}h ${mins}m`;
 };
 
-const servers = [
-  { id: 'vidsrc_pro', name: 'VidSrc Pro (Primary)' },
-  { id: 'vidsrc_xyz', name: 'VidSrc.xyz' },
-  { id: 'imdb_su', name: 'imdb.su' },
-  { id: 'vidlink_pro', name: 'VidLink.pro' },
-  { id: 'embed_su', name: 'Embed.su' },
-  { id: 'vidsrc_to', name: 'VidSrc.to' },
-  { id: 'vidsrc_cc', name: 'VidSrc.cc' },
-  { id: 'vidsrc_me', name: 'VidSrc.me' },
-  { id: 'vidsrc_net', name: 'VidSrc.net' },
-  { id: 'vidsrc_icu', name: 'VidSrc.icu' },
-  { id: '2embed', name: '2embed.cc' },
-  { id: 'moviesapi', name: 'MoviesAPI' },
-  { id: 'smashystream', name: 'SmashyStream' },
-  { id: 'autoembed', name: 'AutoEmbed' },
-  { id: 'multiembed', name: 'MultiEmbed' },
-];
-
-const getServerUrl = (serverId, mediaType, mediaId, imdbId, selectedSeason, selectedEpisode) => {
-  if (!imdbId) return '';
-  switch (serverId) {
-    case 'imdb_su':
-      return `https://imdb.su/title/${imdbId}/`;
-    case 'vidlink_pro':
-      return `https://vidlink.pro/${mediaType}/${mediaId}${mediaType === 'tv' ? `/${selectedSeason}/${selectedEpisode}` : ''}`;
-    case 'embed_su':
-      return `https://embed.su/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}/${selectedEpisode}` : ''}`;
-    case 'vidsrc_to':
-      return `https://vidsrc.to/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}/${selectedEpisode}` : ''}`;
-    case 'vidsrc_cc':
-      return `https://vidsrc.cc/v2/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}/${selectedEpisode}` : ''}`;
-    case 'vidsrc_pro':
-      return `https://vidsrc.pro/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}-${selectedEpisode}` : ''}`;
-    case 'vidsrc_xyz':
-      return `https://vidsrc.xyz/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}-${selectedEpisode}` : ''}`;
-    case 'vidsrc_me':
-      return `https://vidsrc.me/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}-${selectedEpisode}` : ''}`;
-    case 'vidsrc_net':
-      return `https://vidsrc.net/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `?season=${selectedSeason}&episode=${selectedEpisode}` : ''}`;
-    case 'vidsrc_icu':
-      return `https://vidsrc.icu/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}-${selectedEpisode}` : ''}`;
-    case '2embed':
-      return `https://www.2embed.cc/embed/${imdbId}${mediaType === 'tv' ? `&s=${selectedSeason}&e=${selectedEpisode}` : ''}`;
-    case 'moviesapi':
-      return `https://moviesapi.club/${mediaType}/${imdbId}${mediaType === 'tv' ? `-${selectedSeason}-${selectedEpisode}` : ''}`;
-    case 'smashystream':
-      return `https://embed.smashystream.com/playere.php?tmdb=${mediaId}${mediaType === 'tv' ? `&season=${selectedSeason}&episode=${selectedEpisode}` : ''}`;
-    case 'autoembed':
-      return `https://player.autoembed.cc/embed/${mediaType}/${imdbId}${mediaType === 'tv' ? `/${selectedSeason}/${selectedEpisode}` : ''}`;
-    case 'multiembed':
-      return `https://multiembed.mov/?video_id=${imdbId}${mediaType === 'tv' ? `&s=${selectedSeason}&e=${selectedEpisode}` : ''}`;
-    default:
-      return `https://vidsrc.pro/embed/${mediaType}/${imdbId}`;
-  }
-};
-
-
 export default function ExpandedCard({ mediaId, mediaType, onClose, isWatched, onToggleWatched, startPlaying }) {
   const { data: details, error, retry } = useResource(detailsPath(mediaType, mediaId));
   const { saved, toggleSaved } = useLibrary();
   const [playing, setPlaying] = useState(startPlaying);
-  const [selectedServer, setSelectedServer] = useState('vidsrc_pro');
-  const [selectedSeason, setSelectedSeason] = useState(1);
-  const [selectedEpisode, setSelectedEpisode] = useState(1);
   const player = useRef(null);
   const closeButton = useRef(null);
 
@@ -128,10 +69,6 @@ export default function ExpandedCard({ mediaId, mediaType, onClose, isWatched, o
   const cast = (details.credits?.cast || []).slice(0, 12);
   const creator = mediaType === 'movie' ? details.credits?.crew.find(person => person.job === 'Director')?.name
     : details.created_by?.map(person => person.name).join(', ');
-  const seasonsList = details.seasons || [];
-  const season = seasonsList.find(s => s.season_number === selectedSeason);
-  const playerUrl = getServerUrl(selectedServer, mediaType, mediaId, imdbId, selectedSeason, selectedEpisode);
-
   return <article className="detail" aria-label={title}>
     <button className="bell close-detail" ref={closeButton} onClick={onClose} aria-label="Close"><X size={20} /></button>
     <div className="detail-body">
@@ -140,10 +77,10 @@ export default function ExpandedCard({ mediaId, mediaType, onClose, isWatched, o
         <h1><TitleArtwork item={item} /></h1>
         <p className="detail-genres">{genres?.map(g => g.name).join(' · ')}</p>
         <div className="detail-actions">
-          {imdbId && <button className="pill primary" onClick={() => {
+          <button className="pill primary" onClick={() => {
             if (playing) player.current?.scrollIntoView({ block: 'center' });
             else setPlaying(true);
-          }}><Play size={14} fill="currentColor" /> Play</button>}
+          }}><Play size={14} fill="currentColor" /> Play</button>
           <button className="bell" aria-pressed={saved(item)} aria-label="My List" title="My List" onClick={() => toggleSaved(item)}>
             {saved(item) ? <Check size={19} /> : <Plus size={19} />}
           </button>
@@ -165,28 +102,8 @@ export default function ExpandedCard({ mediaId, mediaType, onClose, isWatched, o
       </header>
 
       {playing && <section ref={player} className="player">
-        {imdbId ? <>
-          <div className="player-controls">
-            <select aria-label="Server" value={selectedServer} onChange={e => setSelectedServer(e.target.value)}>
-              {servers.map(server => <option key={server.id} value={server.id}>{server.name}</option>)}
-            </select>
-            {mediaType === 'tv' && !['vidsrc_pro', 'vidsrc_xyz', 'imdb_su'].includes(selectedServer) && <>
-              <select aria-label="Season" value={selectedSeason} onChange={e => {
-                setSelectedSeason(Number(e.target.value));
-                setSelectedEpisode(1);
-              }}>
-                {seasonsList.map(s => <option key={s.id} value={s.season_number}>{s.name}</option>)}
-              </select>
-              <select aria-label="Episode" value={selectedEpisode} onChange={e => setSelectedEpisode(Number(e.target.value))}>
-                {Array.from({ length: season?.episode_count || 0 }, (_, i) =>
-                  <option key={i} value={i + 1}>Episode {i + 1}</option>)}
-              </select>
-            </>}
-            <button className="bell" aria-label="Close player" onClick={() => setPlaying(false)}><X size={18} /></button>
-          </div>
-          <iframe src={playerUrl} title={`Player for ${title}`} allowFullScreen referrerPolicy="no-referrer"
-            className="w-full aspect-video bg-black rounded-xl" />
-        </> : <p>No playable source found for this title.</p>}
+        <Player mediaId={mediaId} mediaType={mediaType} imdbId={imdbId} title={title}
+          seasons={details.seasons || []} onClose={() => setPlaying(false)} />
       </section>}
       {/* == CAST == */}
       {cast.length > 0 && (
