@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { getWatchedItems, addWatchedItem, removeWatchedItem } from '../appwrite.js';
 
@@ -72,10 +72,10 @@ const useWatched = () => {
   const watchedCount = watched.size;
 
   // Return the raw set entries as an array of { mediaType, mediaId }
-  const watchedItems = Array.from(watched).map(key => {
+  const watchedItems = useMemo(() => Array.from(watched).map(key => {
     const [mediaType, ...rest] = key.split('-');
     return { mediaType, mediaId: rest.join('-') };
-  });
+  }), [watched]);
 
   return { isWatched, toggleWatched, watchedCount, watchedItems, loading };
 };

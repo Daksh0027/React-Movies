@@ -1,142 +1,77 @@
-import { useState, memo } from 'react';
-import { UserButton, SignInButton, SignUpButton } from '@clerk/clerk-react';
+import { useEffect, useState } from 'react';
+import { UserButton, SignInButton, SignUpButton, useUser } from '@clerk/clerk-react';
+import { Bookmark, CircleCheck, Compass, Ellipsis, Film, House, PanelLeftOpen, PanelLeftClose, Search, Sparkles, Tv, UserRound } from 'lucide-react';
+import { useLibrary } from '../hooks/useLibrary';
 
-const Navbar = memo(({ onHomeClick, mediaFilter, setMediaFilter, showWatchedOnly, setShowWatchedOnly, watchedCount, isSignedIn, scrollToResults }) => {
-  const [menuOpen, setMenuOpen] = useState(false);
+const links = [
+  ['home', House, 'Home'],
+  ['search', Search, 'Search'],
+  ['discover', Compass, 'Discover'],
+  ['movies', Film, 'Movies'],
+  ['shows', Tv, 'TV Shows'],
+  ['anime', Sparkles, 'Anime'],
+];
 
-  const handleHomeClick = async () => {
-    setMediaFilter('all');
-    setMenuOpen(false);
-    if (onHomeClick) {
-      await onHomeClick();
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+export default function Navbar({ section, watchedCount }) {
+  const { browse } = useLibrary();
+  const { isSignedIn } = useUser();
+  const [expanded, setExpanded] = useState(false);
 
-  const handleMoviesClick = () => {
-    setMediaFilter(mediaFilter === 'movie' ? 'all' : 'movie');
-    setMenuOpen(false);
-    if (scrollToResults) scrollToResults();
-  };
+  useEffect(() => {
+    if (!expanded) return;
+    const close = e => { if (e.key === 'Escape') setExpanded(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [expanded]);
 
-  const handleSeriesClick = () => {
-    setMediaFilter(mediaFilter === 'tv' ? 'all' : 'tv');
-    setMenuOpen(false);
-    if (scrollToResults) scrollToResults();
-  };
+  function go(id) {
+    setExpanded(false);
+    if (section === 'search' && id === 'search') {
+      window.scrollTo(0, 0);
+      document.getElementById('search').focus();
+    } else browse(id);
+  }
 
-  const activeClass = 'bg-[#cecefb] text-[#0f0d23]';
-  const defaultClass = 'bg-transparent text-white hover:bg-white/10 hover:text-[#cecefb]';
+  function link(entry) {
+    const [id, Icon, label] = entry;
+    const active = section === id;
+    return <button key={id} className={`nav-link nav-${id}`} aria-current={active ? 'page' : undefined}
+      aria-label={label} onClick={() => go(id)}>
+      <Icon size={20} fill={active && id === 'home' ? 'currentColor' : 'none'} />
+      <span>{label}</span>
+    </button>;
+  }
 
-  return (
-    <nav className="fixed top-0 left-0 right-0 z-50 w-full bg-[#030014]/80 backdrop-blur-md border-b border-white/5">
-      <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 max-w-7xl mx-auto">
-        <button 
-          className="flex items-center gap-2.5 text-white text-xl sm:text-3xl font-bold hover:text-[#cecefb] transition-colors cursor-pointer bg-transparent border-none"
-          onClick={handleHomeClick}
-        >
-          <img src="/logo.png" alt="" className="h-7 w-7 sm:h-9 sm:w-9 object-contain" />
-          ReSpectro
+  return <>
+    {expanded && <button className="scrim" aria-label="Close menu" onClick={() => setExpanded(false)} />}
+    <aside className={`rail ${expanded ? 'expanded' : ''}`}>
+      <button className="brand" aria-label="ReSpectro home" onClick={() => go('home')}>
+        <img src="/respectro.svg" width="36" height="36" alt="" /><span>ReSpectro</span>
+      </button>
+      <nav aria-label="Main navigation">{links.map(link)}</nav>
+      <div className="rail-bottom">
+        {link(['list', Bookmark, 'My List'])}
+        {isSignedIn && link(['watched', CircleCheck, `Watched (${watchedCount})`])}
+        <button className="nav-link expand" aria-expanded={expanded}
+          aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'} onClick={() => setExpanded(!expanded)}>
+          {expanded ? <PanelLeftClose size={20} /> : <PanelLeftOpen size={20} />}
+          <span>{expanded ? 'Collapse' : 'Expand'}</span>
         </button>
-
-        {/* Mobile hamburger */}
-        <button
-          className="sm:hidden text-white text-2xl bg-transparent border-none cursor-pointer"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-        >
-          {menuOpen ? '✕' : '☰'}
-        </button>
-
-        {/* Desktop nav */}
-        <div className="hidden sm:flex gap-4 sm:gap-6 items-center">
-          <button 
-            className={`text-base sm:text-lg font-medium transition-colors px-4 py-2 rounded-full border-none cursor-pointer ${mediaFilter === 'movie' ? activeClass : defaultClass}`}
-            onClick={handleMoviesClick}
-          >
-            Movies
-          </button>
-          <button 
-            className={`text-base sm:text-lg font-medium transition-colors px-4 py-2 rounded-full border-none cursor-pointer ${mediaFilter === 'tv' ? activeClass : defaultClass}`}
-            onClick={handleSeriesClick}
-          >
-            Series
-          </button>
-          {isSignedIn ? (
-            <>
-              <button 
-                className={`text-base sm:text-lg font-medium transition-colors px-4 py-2 rounded-full border-none cursor-pointer ${showWatchedOnly ? 'bg-green-600 text-white' : defaultClass}`}
-                onClick={() => setShowWatchedOnly(!showWatchedOnly)}
-              >
-                Watched ({watchedCount})
-              </button>
-              <UserButton afterSignOutUrl="/" />
-            </>
-          ) : (
-            <div className="flex gap-2 items-center">
-              <SignInButton mode="modal">
-                <button className="text-base font-medium px-4 py-2 bg-[#cecefb] hover:bg-[#b9b7f5] rounded-full text-[#0f0d23] border-none cursor-pointer transition-colors">
-                  Sign In
-                </button>
-              </SignInButton>
-              <SignUpButton mode="modal">
-                <button className="text-base font-medium px-4 py-2 bg-transparent hover:bg-white/10 rounded-full text-white border-none cursor-pointer transition-colors">
-                  Sign Up
-                </button>
-              </SignUpButton>
-            </div>
-          )}
-        </div>
+        {isSignedIn ? <div className="profile"><UserButton /></div> : <>
+          <SignInButton mode="modal">
+            <button className="nav-link account" aria-label="Sign in">
+              <UserRound size={19} /><span>Sign in</span>
+            </button>
+          </SignInButton>
+          {expanded && <SignUpButton mode="modal"><button className="signup">Sign up</button></SignUpButton>}
+        </>}
       </div>
-
-      {/* Mobile menu dropdown */}
-      {menuOpen && (
-        <div className="sm:hidden flex flex-col gap-2 px-4 pb-4 bg-[#0f0d23]/98 border-t border-white/10">
-          <button 
-            className={`w-full text-left text-base font-medium transition-colors px-4 py-3 rounded-full border-none cursor-pointer ${mediaFilter === 'movie' ? activeClass : defaultClass}`}
-            onClick={() => { handleMoviesClick(); setMenuOpen(false); }}
-          >
-            Movies
-          </button>
-          <button 
-            className={`w-full text-left text-base font-medium transition-colors px-4 py-3 rounded-full border-none cursor-pointer ${mediaFilter === 'tv' ? activeClass : defaultClass}`}
-            onClick={() => { handleSeriesClick(); setMenuOpen(false); }}
-          >
-            Series
-          </button>
-          {isSignedIn ? (
-            <>
-              <button 
-                className={`w-full text-left text-base font-medium transition-colors px-4 py-3 rounded-full border-none cursor-pointer ${showWatchedOnly ? 'bg-green-600 text-white' : defaultClass}`}
-                onClick={() => { setShowWatchedOnly(!showWatchedOnly); setMenuOpen(false); }}
-              >
-                Watched ({watchedCount})
-              </button>
-              <div className="px-4 py-2">
-                <UserButton afterSignOutUrl="/" />
-              </div>
-            </>
-          ) : (
-            <div className="flex gap-2 px-4 py-2">
-              <SignInButton mode="modal">
-                <button className="text-base font-medium px-4 py-2 bg-[#cecefb] hover:bg-[#b9b7f5] rounded-full text-[#0f0d23] border-none cursor-pointer transition-colors">
-                  Sign In
-                </button>
-              </SignInButton>
-              <SignUpButton mode="modal">
-                <button className="text-base font-medium px-4 py-2 bg-transparent hover:bg-white/10 rounded-full text-white border-none cursor-pointer transition-colors">
-                  Sign Up
-                </button>
-              </SignUpButton>
-            </div>
-          )}
-        </div>
-      )}
+    </aside>
+    <nav className="mobile-nav" aria-label="Mobile navigation">
+      {links.filter(([id]) => ['home', 'search', 'movies', 'shows'].includes(id)).map(link)}
+      <button className="nav-link" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+        <Ellipsis size={21} /><span>More</span>
+      </button>
     </nav>
-  );
-});
-
-Navbar.displayName = 'Navbar';
-
-export default Navbar;
+  </>;
+}

@@ -1,52 +1,30 @@
-import { forwardRef, memo } from 'react';
+import { useState } from 'react';
+import { Bookmark, Check, Star } from 'lucide-react';
+import { useLibrary } from '../hooks/useLibrary';
+import { detailsPath, image, request, title, year } from '../utils/tmdb';
 
-const MovieCard = memo(forwardRef(({ media, onClick, isWatched, onMouseEnter }, ref) => {
-  // Destructure properties, handling differences between movies and TV series
-  const { vote_average, poster_path, original_language } = media;
-  const title = media.title || media.name;
-  const releaseDate = media.release_date || media.first_air_date; // if movie release date or series first air date 
+export default function MovieCard({ item, rank }) {
+  const { open, isWatched, saved, toggleSaved } = useLibrary();
+  const [failed, setFailed] = useState(false);
+  const name = title(item);
+  const inList = saved(item);
   return (
-    <div 
-      ref={ref} 
-      className="movie-card cursor-pointer relative" 
-      onClick={onClick}
-      onMouseEnter={onMouseEnter}
-    >
-      {isWatched && (
-        <div className="absolute top-2 left-2 z-10 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-lg">
-          <span>✓</span> Watched
-        </div>
-      )}
-      <img
-        src={poster_path ?
-          `https://image.tmdb.org/t/p/w500/${poster_path}` : '/No-Poster.png'}
-        alt={title}
-        loading="lazy"
-        decoding="async"
-      />
-
-      <div className="mt-4">
-        <h3>{title}</h3>
-
-        <div className="content">
-          <div className="rating">
-            <img src="/star.svg" alt="Rating" loading="lazy" />
-            <p>{vote_average ? vote_average.toFixed(1) : 'N/A'}</p>
-          </div>
-
-          <span>•</span>
-          <p className="lang">{original_language}</p>
-
-          <span>•</span>
-          <p className="year">
-            {releaseDate ? releaseDate.split('-')[0] : 'N/A'}
-          </p>
-        </div>
-      </div>
+    <div className="poster" onMouseEnter={() => request(detailsPath(item.media_type, item.id)).catch(() => {})}>
+      {rank && <span className="rank">{rank}</span>}
+      <button className="poster-link" aria-label={name} onClick={() => open(item)}>
+        {item.poster_path && !failed
+          ? <img src={image(item.poster_path)} alt="" loading="lazy" onError={() => setFailed(true)} />
+          : <span className="poster-fallback">{name}</span>}
+        <span className="poster-meta">
+          <strong>{name}</strong>
+          <small>{year(item)} <Star size={10} fill="currentColor" /> {item.vote_average?.toFixed(1)}</small>
+        </span>
+      </button>
+      {isWatched(item.media_type, item.id) && <span className="watched" title="Watched"><Check size={15} /></span>}
+      <button className="save" aria-pressed={inList} aria-label={inList ? `Remove ${name} from My List` : `Save ${name} to My List`}
+        onClick={() => toggleSaved(item)}>
+        <Bookmark size={16} fill={inList ? 'currentColor' : 'none'} />
+      </button>
     </div>
   );
-}));
-
-MovieCard.displayName = 'MovieCard';
-
-export default MovieCard;
+}

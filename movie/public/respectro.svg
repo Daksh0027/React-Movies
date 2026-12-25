@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 124" role="img" aria-label="ReSpectro">
+  <defs>
+    <linearGradient id="stem" x1="0" y1="1" x2=".55" y2="0">
+      <stop stop-color="#00aeff"/>
+      <stop offset=".47" stop-color="#005bed"/>
+      <stop offset="1" stop-color="#171691"/>
+    </linearGradient>
+    <linearGradient id="leg" x1=".77" y1=".25" x2=".46" y2=".8">
+      <stop stop-color="#3006b9"/>
+      <stop offset=".58" stop-color="#7100ff"/>
+      <stop offset="1" stop-color="#bd1aff"/>
+    </linearGradient>
+    <radialGradient id="peach" cx=".04" cy=".39" r=".33">
+      <stop stop-color="#ffe5ad"/>
+      <stop offset=".34" stop-color="#ff9065"/>
+      <stop offset="1" stop-color="#ff3cce" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spectrum" x1=".08" y1=".1" x2=".86" y2=".77">
+      <stop stop-color="#00f5ee"/>
+      <stop offset=".24" stop-color="#00acff"/>
+      <stop offset=".53" stop-color="#074efa"/>
+      <stop offset=".8" stop-color="#5900ff"/>
+      <stop offset="1" stop-color="#b509fa"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".12" y1=".45" x2=".88" y2=".65">
+      <stop stop-color="#00efff"/>
+      <stop offset="1" stop-color="#38eaff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".4" cy=".98" r=".5">
+      <stop stop-color="#fffad9"/>
+      <stop offset=".38" stop-color="#ffd4d3"/>
+      <stop offset="1" stop-color="#ff84d4" stop-opacity="0"/>
+    </radialGradient>
+    <path id="tail" d="M23 83 70 71 113 115Q116 119 111 119H75Q71 119 67 116L45 97Q36 89 23 86Z"/>
+    <path id="ribbon" d="M11 99V79C12 67 20 64 42 53V58Q42 64 48 61L76 45Q82 42 76 39L101 50Q95 69 74 74C43 80 18 85 11 99Z"/>
+  </defs>
+  <path fill="url(#stem)" d="M11 78H40V117Q40 119 38 119H19Q11 119 11 111Z"/>
+  <use href="#tail" fill="url(#leg)"/>
+  <use href="#tail" fill="url(#peach)"/>
+  <path fill="url(#spectrum)" fill-rule="evenodd" d="M11 99V19Q11 5 25 5H69C89 5 104 20 104 39C104 57 93 70 74 74C43 80 18 85 11 99Z
+    M42 26V58Q42 64 48 61L76 45Q82 42 76 39L48 23Q42 20 42 26Z"/>
+  <use href="#ribbon" fill="url(#fold)"/>
+  <use href="#ribbon" fill="url(#light)"/>
+</svg>

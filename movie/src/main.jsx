@@ -13,30 +13,31 @@ if (!PUBLISHABLE_KEY) {
 const clerkAppearance = {
   baseTheme: dark,
   variables: {
-    colorPrimary: '#cecefb',
-    colorBackground: '#0f0d23',
-    colorText: '#cecefb',
-    colorTextSecondary: '#a8b5db',
-    colorInputBackground: '#030014',
-    colorInputText: '#cecefb',
+    colorPrimary: '#ffffff',
+    colorBackground: '#141517',
+    colorText: '#ffffff',
+    colorTextSecondary: '#c3c4c7',
+    colorInputBackground: '#0b0c0e',
+    colorInputText: '#ffffff',
     borderRadius: '0.5rem',
-    fontFamily: '"DM Sans", sans-serif',
+    fontFamily: '"Inter Variable", sans-serif',
   },
   elements: {
     card: {
-      backgroundColor: '#0f0d23',
+      backgroundColor: '#141517',
       border: '1px solid rgba(206, 206, 251, 0.1)',
       boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
     },
     formButtonPrimary: {
-      backgroundColor: '#1d4ed8',
-      '&:hover': { backgroundColor: '#1e40af' },
+      color: '#0b0c0e',
+      backgroundColor: '#ffffff',
+      '&:hover': { backgroundColor: '#dddddd' },
     },
     footerActionLink: {
-      color: '#cecefb',
+      color: '#ffffff',
     },
     userButtonPopoverCard: {
-      backgroundColor: '#0f0d23',
+      backgroundColor: '#141517',
     },
   },
 }
