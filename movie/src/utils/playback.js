@@ -1,10 +1,12 @@
 // Only offer sources that can address the requested title or episode.
 export function playerSources({ mediaType, mediaId, imdbId, season, episode }) {
   const tv = mediaType === 'tv';
+  const episodePath = tv ? `/${season}/${episode}` : '';
+  const tmdbPath = `${mediaType}/${mediaId}${episodePath}`;
   const sources = [
     {
       name: 'VidLink.pro',
-      url: `https://vidlink.pro/${mediaType}/${mediaId}${tv ? `/${season}/${episode}` : ''}`,
+      url: `https://vidlink.pro/${tmdbPath}`,
     },
     imdbId && {
       name: 'VidSrc.me',
@@ -16,6 +18,27 @@ export function playerSources({ mediaType, mediaId, imdbId, season, episode }) {
     },
     !tv && imdbId && { name: '2embed.cc', url: `https://www.2embed.cc/embed/${imdbId}` },
     !tv && imdbId && { name: 'imdb.su', url: `https://imdb.su/title/${imdbId}/` },
+    // Keep episode navigation in ReSpectro so retries target the selected episode.
+    {
+      name: 'BingeAPI',
+      url: `https://bingeapi.st/embed/${tmdbPath}?autoplay=0${tv ? '&episodes=0&next=0&autonext=0' : ''}`,
+    },
+    {
+      name: 'CineSrc',
+      url: `https://cinesrc.st/embed/${mediaType}/${mediaId}?autoplay=false${tv ? `&s=${season}&e=${episode}&autonext=false` : ''}`,
+    },
+    {
+      name: 'EmbedHeaven',
+      url: `https://player.embedheaven.st/${tmdbPath}${tv ? '?episodeSelector=0&nextEpisode=0' : ''}`,
+    },
+    {
+      name: 'AutoEmbed.me',
+      url: `https://autoembed.me/${mediaType}/tmdb/${mediaId}${tv ? `-${season}-${episode}` : ''}?autoplay=0`,
+    },
+    {
+      name: 'VidSrc.pk',
+      url: `https://embed.vidsrc.pk/${tv ? tmdbPath : `movies/${mediaId}`}`,
+    },
   ];
   return sources.filter(Boolean);
 }
@@ -65,6 +88,10 @@ export function isPlayerError(event, frame, url) {
   let message = event.data;
   if (typeof message === 'string') {
     try { message = JSON.parse(message); } catch { return false; }
+  }
+  if (event.origin === 'https://cinesrc.st') return message?.type === 'cinesrc:error';
+  if (event.origin === 'https://bingeapi.st') {
+    return message?.source === 'bingeapi_player' && message.event === 'error';
   }
   return message?.type === 'PLAYER_ERROR' ||
     (message?.type === 'PLAYER_EVENT' && message.data?.event === 'error');
